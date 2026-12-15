@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shohin Bonsai Size Calculator</title>
+  <meta name="description" content="Calculate bonsai height from soil level and visualize the proportions of the tree and pot.">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f3ed;
+      color: #23332a;
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 28px;
+      background: white;
+      border-radius: 16px;
+    }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: 2rem; }
+    label {
+      display: block;
+      margin-top: 16px;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      font: inherit;
+      border: 1px solid #87978b;
+      border-radius: 8px;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 20px;
+      background: #edf3eb;
+      border-radius: 12px;
+    }
+    .bar {
+      display: flex;
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+    #treeBar { background: #537653; }
+    #potBar { background: #a56d49; }
+    a { color: #315d3b; }
+    small { color: #47574d; }
+    @media (max-width: 600px) {
+      main { margin: 12px; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Shohin Bonsai Size Calculator</h1>
+    <p>
+      Enter the height of your bonsai above the soil
+      and the distance from the pot base to the soil level.
+      The calculator shows their combined height.
+    </p>
+
+    <label for="tree">Tree height above soil (cm)</label>
+    <input id="tree" type="number" min="0.1"
+      step="0.1" value="18">
+
+    <label for="pot">Pot base to soil level (cm)</label>
+    <input id="pot" type="number" min="0"
+      step="0.1" value="4">
+
+    <section class="result" aria-live="polite">
+      <h2>Measurements</h2>
+      <p id="total"></p>
+      <div class="bar" aria-hidden="true">
+        <div id="treeBar"></div>
+        <div id="potBar"></div>
+      </div>
+      <p id="ratio"></p>
+      <small>
+        Green represents tree height. Brown represents
+        the distance from the pot base to the soil.
+      </small>
+    </section>
+
+    <h2>How to measure a bonsai</h2>
+    <p>
+      Measure vertically from the soil surface to the
+      highest point of the tree. For total display height,
+      measure from the bottom of the pot to the apex.
+      Size categories can vary between exhibitions,
+      so check the rules of the event you plan to enter.
+    </p>
+
+    <p>
+      Explore the
+      <a href="https://shohin-bonsai.com/it/pages/shohin-bonsai-size-guide">
+        Shohin bonsai size guide
+      </a>
+      for further reading. The guide is in Italian.
+    </p>
+
+    <script>
+      const tree = document.getElementById("tree");
+      const pot = document.getElementById("pot");
+      const total = document.getElementById("total");
+      const ratio = document.getElementById("ratio");
+      const treeBar = document.getElementById("treeBar");
+      const potBar = document.getElementById("potBar");
+
+      function update() {
+        const t = tree.valueAsNumber;
+        const p = pot.valueAsNumber;
+
+        if (!tree.validity.valid || !pot.validity.valid ||
+            !Number.isFinite(t) || !Number.isFinite(p) ||
+            t <= 0 || p < 0 || !Number.isFinite(t + p)) {
+          total.textContent = "Enter valid measurements.";
+          ratio.textContent = "";
+          treeBar.style.width = "0%";
+          potBar.style.width = "0%";
+          return;
+        }
+
+        const sum = t + p;
+        const share = (t / sum) * 100;
+        total.textContent = "Combined height: " +
+          sum.toFixed(1) + " cm";
+        ratio.textContent = "Tree: " + share.toFixed(1) +
+          "% of combined height";
+        treeBar.style.width = share + "%";
+        potBar.style.width = (100 - share) + "%";
+      }
+
+      tree.addEventListener("input", update);
+      pot.addEventListener("input", update);
+      update();
+    </script>
+  </main>
+</body>
+</html>
